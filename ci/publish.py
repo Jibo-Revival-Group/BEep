@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish a BEep build to apps.5x1.com (repo JRG5x1/alt).
+"""Publish a BEep (or Revive-A-Maker) build to apps.5x1.com (repo JRG5x1/alt).
 
 usage: ci/publish.py <ipa or apk> <site checkout> "<what's new>"
 
@@ -7,6 +7,9 @@ iPhone (.ipa): the IPA's bundle ID picks the app in the AltStore source, source.
 com.jiborevival.beep (BEep) or com.jiborevival.beep.beta (BEep BETA).
 Android (.apk, named by CI BEep-<version>.apk or BEep-BETA-<version>-<build>.apk): android.json,
 which the site's Android download buttons read.
+
+Revive-A-Maker (Jibo-Revival-Group/Revive-A-Maker, CI's Revive-A-Maker-<version>.ipa/.apk) is listed the same way:
+its own app in source.json (com.jiborevival.reviveamaker), "reviveAMaker" in android.json, and the F-Droid repo.
 
 BEep's builds live in the site's apps/ folder. BETA builds (one per push) are release downloads
 on JRG5x1/alt instead, keeping the site repo small; only the latest KEEP stay listed.
@@ -40,6 +43,17 @@ def drop_old(versions, prefix):
     return versions[:KEEP]
 
 
+REVIVE = 'com.jiborevival.reviveamaker'
+# Revive-A-Maker's downloads are its own GitHub releases (CI publishes them on v* tags): its APK is ~75 MB.
+REVIVE_RELEASE = 'https://github.com/Jibo-Revival-Group/Revive-A-Maker/releases/download/v%s/%s'
+REVIVE_LISTING = {
+    'name': 'Revive-A-Maker', 'bundleIdentifier': REVIVE, 'developerName': '5x1', 'iconURL': SITE + '/images/revive-a-maker-ios-icon.png',
+    'subtitle': 'Program Jibo with Scratch.', 'tintColor': '#F08A2C', 'category': 'education',
+    'localizedDescription': 'Be a Maker, Jibo\'s Scratch companion, revived: snap blocks together to make Jibo talk, listen, '
+                            'look around, show pictures and react to touch. Works best on an iPad. Your iPhone or iPad must be '
+                            'on the same Wi-Fi as Jibo.',
+    'versions': []}
+
 FDROID = '/root/jibo-stuff/BEep-signing/fdroid'
 TOOLS = '/root/android-tools'
 
@@ -53,10 +67,11 @@ def fdroid_publish(apk, package, version_code):
     os.makedirs(changelogs, exist_ok=True)
     with open(os.path.join(changelogs, '%s.txt' % version_code), 'w') as out: out.write(notes + '\n')
     # Keep the newest KEEP builds of this app; F-Droid lists every APK left in repo/.
-    pattern = re.compile(r'BEep-BETA-[\d.]+-(\d+)\.apk$' if package.endswith('.beta') else r'BEep-([\d.]+)\.apk$')
+    pattern = re.compile(r'BEep-BETA-[\d.]+-(\d+)\.apk$' if package.endswith('.beta') else
+                         r'Revive-A-Maker-([\d.]+)\.apk$' if package == 'com.beamaker.app' else r'BEep-([\d.]+)\.apk$')
     mine = [f for f in os.listdir(repo) if pattern.match(f)]
     key = (lambda f: int(pattern.match(f).group(1))) if package.endswith('.beta') else (lambda f: [int(x) for x in pattern.match(f).group(1).split('.')])
-    for old in sorted(mine, key=key)[:-KEEP]: os.remove(os.path.join(repo, old))
+    for old in sorted(mine, key=key)[:-(1 if package == 'com.beamaker.app' else KEEP)]: os.remove(os.path.join(repo, old))  # Revive-A-Maker is ~75 MB
     env = dict(os.environ, JAVA_HOME=TOOLS + '/jdk', ANDROID_HOME=TOOLS + '/sdk', PATH=TOOLS + '/jdk/bin:' + os.environ['PATH'])
     subprocess.run([os.path.join(os.path.dirname(FDROID), 'fdroid-venv/bin/fdroid'), 'update'], cwd=FDROID, env=env, check=True)
     subprocess.run(['rsync', '-a', '--delete', repo + '/', os.path.join(site, 'fdroid', 'repo') + '/'], check=True)
@@ -69,7 +84,16 @@ def write(path, value):
         out.write('\n')
 
 
-if build_file.endswith('.apk'):
+if build_file.endswith('.apk') and re.match(r'Revive-A-Maker-[\d.]+\.apk$', os.path.basename(build_file)):
+    version = re.match(r'Revive-A-Maker-([\d.]+)\.apk$', os.path.basename(build_file)).group(1)
+    path = os.path.join(site, 'android.json')
+    android = json.load(open(path)) if os.path.exists(path) else {}
+    android['reviveAMaker'] = {'version': version, 'date': today, 'notes': notes, 'size': os.path.getsize(build_file),
+                               'downloadURL': REVIVE_RELEASE % (version, os.path.basename(build_file))}
+    write(path, android)
+    print('Android Revive-A-Maker %s -> %s' % (version, android['reviveAMaker']['downloadURL']))
+
+elif build_file.endswith('.apk'):
     match = re.match(r'BEep(-BETA)?-([\d.]+)(?:-(\d+))?\.apk$', os.path.basename(build_file))
     assert match, 'name the APK BEep-<version>.apk or BEep-BETA-<version>-<build>.apk'
     beta, version, build = bool(match.group(1)), match.group(2), match.group(3) or ''
@@ -86,6 +110,8 @@ if build_file.endswith('.apk'):
         android['stable'] = {'version': version, 'date': today, 'notes': notes, 'downloadURL': SITE + '/apps/' + name, 'size': os.path.getsize(build_file)}
     write(path, android)
     print('Android %s %s -> %s' % ('BEep BETA' if beta else 'BEep', version, (android['beta'] if beta else android['stable'])['downloadURL']))
+
+if build_file.endswith('.apk'):
     badging = subprocess.run([sorted(__import__('glob').glob(TOOLS + '/sdk/build-tools/*/aapt2'))[-1], 'dump', 'badging', build_file],
                              capture_output=True, text=True, check=True).stdout
     package, version_code = re.search(r"package: name='([^']+)' versionCode='(\d+)'", badging).groups()
@@ -96,11 +122,14 @@ archive = zipfile.ZipFile(build_file)
 plist = plistlib.loads(archive.read(next(n for n in archive.namelist() if re.match(r'Payload/[^/]+\.app/Info\.plist$', n))))
 bundle, version, build = plist['CFBundleIdentifier'], plist['CFBundleShortVersionString'], plist['CFBundleVersion']
 beta = bundle == 'com.jiborevival.beep.beta'
-assert beta or bundle == 'com.jiborevival.beep', bundle
+assert beta or bundle in ('com.jiborevival.beep', REVIVE), bundle
 
 path = os.path.join(site, 'source.json')
 source = json.load(open(path))
 app = next((a for a in source['apps'] if a['bundleIdentifier'] == bundle), None)
+if app is None and bundle == REVIVE:
+    app = dict(REVIVE_LISTING)
+    source['apps'].append(app)
 if app is None:  # first BETA: start from BEep's listing
     stable = next(a for a in source['apps'] if a['bundleIdentifier'] == 'com.jiborevival.beep')
     app = {k: v for k, v in stable.items() if k != 'versions'}
@@ -114,6 +143,8 @@ app.setdefault('appPermissions', {})['privacy'] = {k: v for k, v in plist.items(
 
 if beta:
     url = beta_release('beep-beta-' + build, 'BEep BETA %s (%s)' % (version, build), 'BEep-BETA-%s-%s.ipa' % (version, build))
+elif bundle == REVIVE:
+    url = REVIVE_RELEASE % (version, 'Revive-A-Maker-%s.ipa' % version)
 else:
     name = 'BEep-%s.ipa' % version
     shutil.copy(build_file, os.path.join(site, 'apps', name))
