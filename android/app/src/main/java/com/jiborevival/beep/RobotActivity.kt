@@ -195,7 +195,7 @@ class RobotActivity : Activity() {
     private fun place(animate: Boolean) {
         val index = main.indexOfFirst { it.panel == panel }.let { if (it < 0 && more.any { m -> m.panel == panel }) main.size else it }
         items.forEachIndexed { i, item ->
-            val color = if (i == index) Look.green else Look.text
+            val color = if (i == index) Look.accent else Look.text
             (item.getChildAt(0) as ImageView).setColorFilter(color)
             (item.getChildAt(1) as TextView).setTextColor(color)
         }
@@ -213,10 +213,10 @@ class RobotActivity : Activity() {
         title.text = robot.name; actions.removeAllViews(); bar.visibility = View.INVISIBLE
         val page = """
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <body style="font-family: sans-serif; text-align: center; padding: 120px 24px; color: #b0bbb2; background: #111513">
-            <h3 style="color: #eef1ec">Can't reach ${robot.name}</h3>
+            <body style="font-family: sans-serif; text-align: center; padding: 120px 24px; color: #a9c6d4; background: #0b1f2b">
+            <h3 style="color: #eaf6fb">Can't reach ${robot.name}</h3>
             <p>Make sure Jibo is on and your phone is on the same Wi-Fi.</p>
-            <p><a href="${robot.url}" style="color: #29d780; font-weight: bold">Try again</a></p></body>
+            <p><a href="${robot.url}" style="color: #2cc7f2; font-weight: bold">Try again</a></p></body>
         """.trimIndent()
         web.loadDataWithBaseURL(null, page, "text/html", "utf-8", null)
     }
@@ -237,7 +237,7 @@ class RobotActivity : Activity() {
                     text = action.optString("label"); isEnabled = !action.optBoolean("disabled"); alpha = if (isEnabled) 1f else 0.4f
                     pad(this@RobotActivity, 10, 8)
                     setOnClickListener { web.evaluateJavascript("window.__beep && window.__beep.act(${JSONObject.quote(action.optString("action"))})", null) }
-                }.style(15, Look.green, bold = true))
+                }.style(15, Look.accent, bold = true))
             }
             if (bar.visibility != View.VISIBLE) {
                 bar.visibility = View.VISIBLE

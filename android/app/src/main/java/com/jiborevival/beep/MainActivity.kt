@@ -61,7 +61,7 @@ class MainActivity : Activity() {
             setOnEditorActionListener { _, _, _ -> add(); true }
         }.style(16) as EditText
         row.addView(address, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        row.addView(greenButton("Add") { add() })
+        row.addView(accentButton("Add") { add() })
         column.addView(row)
         hint = TextView(this).apply { text = "Jibo's IP address is in Settings › Wi-Fi on his screen." }.style(13, Look.muted)
         column.addView(hint, spaced(6).apply { leftMargin = dp(6); rightMargin = dp(6) })
@@ -149,8 +149,8 @@ class MainActivity : Activity() {
         addView(TextView(this@MainActivity).apply { this.text = "›" }.style(24, Look.muted))
     }
 
-    private fun greenButton(label: String, tap: () -> Unit) = Button(this).apply {
-        text = label; isAllCaps = false; setTextColor(Look.onGreen); background = Look.pill(this@MainActivity, Look.green)
+    private fun accentButton(label: String, tap: () -> Unit) = Button(this).apply {
+        text = label; isAllCaps = false; setTextColor(Look.onFill); background = Look.pill(this@MainActivity, Look.fill)
         minHeight = dp(40); minimumHeight = dp(40); pad(this@MainActivity, 18, 0); setOnClickListener { tap() }
     }
 

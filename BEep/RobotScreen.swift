@@ -138,7 +138,7 @@ struct GlassTabBar: View {
             Image(systemName: icon).font(.system(size: 18, weight: .medium))
             Text(title).font(.system(size: 10, weight: .medium))
         }
-        .foregroundStyle(selected ? Theme.green : Color.primary)
+        .foregroundStyle(selected ? Theme.accent : Color.primary)
         .frame(maxWidth: .infinity, minHeight: 50)
         .contentShape(Capsule())
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -149,9 +149,9 @@ private extension View {
     @ViewBuilder
     func selectionGlass() -> some View {
         if #available(iOS 26, *) {
-            glassEffect(.regular.tint(Theme.green.opacity(0.22)).interactive(), in: Capsule())
+            glassEffect(.regular.tint(Theme.accent.opacity(0.22)).interactive(), in: Capsule())
         } else {
-            background(Theme.green.opacity(0.16), in: Capsule())
+            background(Theme.accent.opacity(0.16), in: Capsule())
         }
     }
 }

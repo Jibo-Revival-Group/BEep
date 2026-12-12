@@ -24,7 +24,7 @@ struct BEepApp: App {
         WindowGroup {
             Home()
                 .preferredColorScheme(.dark)
-                .tint(Theme.green)
+                .tint(Color("AccentColor"))
                 .onChange(of: phase) { phase in
                     if phase == .active { Task { await Companion.shared.syncAll() } }
                     if phase == .background { Companion.scheduleRefresh() }
@@ -115,7 +115,7 @@ struct Home: View {
                 .resizable()
                 .scaledToFit()
                 .frame(height: 84)
-                .shadow(color: Theme.green.opacity(0.35), radius: 24)
+                .shadow(color: Theme.accent.opacity(0.35), radius: 24)
             Text("BEep").font(.largeTitle.bold())
             Text("Your Jibo, in your pocket.").foregroundStyle(.secondary)
         }
@@ -191,7 +191,7 @@ struct Home: View {
             Text("New to 5x1?").font(.headline).padding(.leading, 4)
             Button { converting = true } label: {
                 HStack(spacing: 14) {
-                    Image(systemName: "arrow.triangle.2.circlepath").font(.title3).foregroundStyle(Theme.green)
+                    Image(systemName: "arrow.triangle.2.circlepath").font(.title3).foregroundStyle(Theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Convert a Jibo to 5x1").font(.body.weight(.semibold))
                         Text("For a modded Jibo: installs 5x1 over SSH.").font(.caption).foregroundStyle(.secondary)

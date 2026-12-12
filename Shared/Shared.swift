@@ -17,11 +17,11 @@ struct Robot: Identifiable, Hashable, Codable {
     }
 }
 
-/// 5x1 colours (5x1.com).
+/// 5x1 colours (5x1.com): Jibo blue for highlights, the AccentColor asset (main blue) tints fills.
 enum Theme {
-    static let green = Color("AccentColor")
+    static let accent = Color(red: 0x2C / 255, green: 0xC7 / 255, blue: 0xF2 / 255)
     static let background = Color("LaunchBackground")
-    static let glow = Color(red: 0x1C / 255, green: 0x30 / 255, blue: 0x23 / 255)
+    static let glow = Color(red: 0x11 / 255, green: 0x2D / 255, blue: 0x3D / 255)
     static let backdrop = RadialGradient(colors: [glow, background], center: .top, startRadius: 0, endRadius: 650)
 }
 
@@ -125,7 +125,7 @@ struct BatteryFace: View {
 
     private var colour: Color {
         guard let level = battery?.level else { return .secondary }
-        return level <= 10 ? .red : level <= 20 ? .orange : Theme.green
+        return level <= 10 ? .red : level <= 20 ? .orange : Theme.accent
     }
 
     private var charging: Bool { battery?.pluggedIn == true }
@@ -157,7 +157,7 @@ struct BatteryFace: View {
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text("\(battery.level)").font(.system(size: 44, weight: .bold, design: .rounded))
                     Text("%").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
-                    if charging { Image(systemName: "bolt.fill").foregroundStyle(Theme.green) }
+                    if charging { Image(systemName: "bolt.fill").foregroundStyle(Theme.accent) }
                 }
                 ProgressView(value: Double(battery.level), total: 100).tint(colour)
                 (Text(charging ? "Charging · " : "On battery · ") + Text(battery.updated, style: .time))

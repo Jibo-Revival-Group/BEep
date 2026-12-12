@@ -41,7 +41,7 @@ class ConvertActivity : Activity() {
         }.style(16) as EditText
         column.addView(address, spaced(16))
         convert = Button(this).apply {
-            text = "Convert to 5x1"; isAllCaps = false; setTextColor(Look.onGreen); background = Look.pill(this@ConvertActivity, Look.green)
+            text = "Convert to 5x1"; isAllCaps = false; setTextColor(Look.onFill); background = Look.pill(this@ConvertActivity, Look.fill)
             setOnClickListener { start() }
         }
         column.addView(convert, spaced(14).apply { height = dp(50) })
@@ -79,8 +79,8 @@ class ConvertActivity : Activity() {
                 running = false; convert.isEnabled = true; convert.text = "Convert to 5x1"; address.isEnabled = true
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 when (result) {
-                    Conversion.Outcome.Converted -> { status.text = "✓ Jibo is restarting into 5x1. He'll show up under Your robots in a couple of minutes."; status.setTextColor(Look.green) }
-                    Conversion.Outcome.Updating -> { status.text = "⟳ Jibo is updating to the final Jibo system first. He'll restart a few times on his own. When the update screens are done, tap Convert again to install 5x1."; status.setTextColor(Look.green) }
+                    Conversion.Outcome.Converted -> { status.text = "✓ Jibo is restarting into 5x1. He'll show up under Your robots in a couple of minutes."; status.setTextColor(Look.accent) }
+                    Conversion.Outcome.Updating -> { status.text = "⟳ Jibo is updating to the final Jibo system first. He'll restart a few times on his own. When the update screens are done, tap Convert again to install 5x1."; status.setTextColor(Look.accent) }
                     is Conversion.Outcome.Failed -> { status.text = "⚠ " + result.message; status.setTextColor(Look.red) }
                 }
             }
