@@ -11,7 +11,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
 
-data class Robot(val name: String, val host: String) {
+/** [remote] is Jibo's Tailscale address from BEacon (More › Remote access), used when the Wi-Fi address doesn't answer. */
+data class Robot(val name: String, val host: String, val remote: String? = null) {
     val url get() = "http://$host:8123/"
 }
 
@@ -92,7 +93,8 @@ class RobotFinder(context: Context, private val changed: (List<Robot>) -> Unit) 
                 val address = addresses.getJSONObject(i).optString("address")
                 if (address.contains('.')) { ip = address; break }
             }
-            return Robot(status.optString("hostname").ifEmpty { host }, ip)
+            val remote = if (status.isNull("remoteUrl")) null else status.optString("remoteUrl").ifEmpty { null }
+            return Robot(status.optString("hostname").ifEmpty { host }, ip, remote)
         } finally { connection.disconnect() }
     }
 
@@ -105,13 +107,13 @@ class RobotFinder(context: Context, private val changed: (List<Robot>) -> Unit) 
 
     private fun store() {
         val list = JSONArray()
-        robots.forEach { list.put(JSONObject().put("name", it.name).put("host", it.host)) }
+        robots.forEach { list.put(JSONObject().put("name", it.name).put("host", it.host).put("remote", it.remote ?: JSONObject.NULL)) }
         prefs.edit().putString("robots", list.toString()).apply()
         changed(robots)
     }
 
     private fun load(): List<Robot> {
         val list = try { JSONArray(prefs.getString("robots", "[]")) } catch (_: Exception) { JSONArray() }
-        return (0 until list.length()).map { list.getJSONObject(it).let { r -> Robot(r.getString("name"), r.getString("host")) } }
+        return (0 until list.length()).map { list.getJSONObject(it).let { r -> Robot(r.getString("name"), r.getString("host"), if (r.isNull("remote")) null else r.optString("remote").ifEmpty { null }) } }
     }
 }

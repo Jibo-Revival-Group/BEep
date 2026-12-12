@@ -49,6 +49,7 @@ class RobotActivity : Activity() {
     private val more = listOf(Tab("server", "Server", R.drawable.ic_dns), Tab("etc", "Settings", R.drawable.ic_settings))
 
     private lateinit var robot: Robot
+    private var base = "" // the address BEacon is loaded from: Wi-Fi, or Tailscale when away
     private lateinit var web: WebView
     private lateinit var title: TextView
     private lateinit var actions: LinearLayout
@@ -62,7 +63,8 @@ class RobotActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        robot = Robot(intent.getStringExtra("name") ?: "Jibo", intent.getStringExtra("host") ?: "")
+        robot = Robot(intent.getStringExtra("name") ?: "Jibo", intent.getStringExtra("host") ?: "", intent.getStringExtra("remote"))
+        base = robot.url
         startPanel = intent.getStringExtra("BEepPanel")
         val theme = assets.open("web/theme.js").bufferedReader().readText()
         val bridge = "window.webkit = { messageHandlers: { beep: { postMessage: function (s) { BEepAndroid.state(s); } } } };\n" +
@@ -79,17 +81,20 @@ class RobotActivity : Activity() {
         if (documentStart) WebViewCompat.addDocumentStartJavaScript(web, theme, setOf("*"))
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
-                if (!url.startsWith(robot.url)) return
+                if (!url.startsWith(base)) return
                 if (!documentStart) view.evaluateJavascript(theme, null)
                 view.evaluateJavascript(bridge, null)
             }
             // Links off the robot open in the browser.
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                if (request.url.host == robot.host) return false
+                if (request.url.host == robot.host || request.url.host == Uri.parse(base).host) return false
                 startActivity(Intent(Intent.ACTION_VIEW, request.url)); return true
             }
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame) cantReach()
+                if (!request.isForMainFrame) return
+                // Away from home the Wi-Fi address doesn't answer: try Jibo's Tailscale address before giving up.
+                val remote = robot.remote
+                if (base == robot.url && remote != null) { base = remote.trimEnd('/') + "/"; view.loadUrl(base) } else cantReach()
             }
             // If the page's renderer dies (low memory), Android kills the whole app unless it's
             // handled here: start the robot screen afresh instead.
@@ -204,6 +209,7 @@ class RobotActivity : Activity() {
     }
 
     private fun cantReach() {
+        base = robot.url // "Try again" starts with the Wi-Fi address again
         title.text = robot.name; actions.removeAllViews(); bar.visibility = View.INVISIBLE
         val page = """
             <meta name="viewport" content="width=device-width, initial-scale=1">

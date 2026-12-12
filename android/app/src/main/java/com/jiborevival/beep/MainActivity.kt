@@ -118,7 +118,7 @@ class MainActivity : Activity() {
 
     private fun open(robot: Robot) {
         opened = true
-        startActivity(Intent(this, RobotActivity::class.java).putExtra("name", robot.name).putExtra("host", robot.host)
+        startActivity(Intent(this, RobotActivity::class.java).putExtra("name", robot.name).putExtra("host", robot.host).putExtra("remote", robot.remote)
             .putExtra("BEepPanel", intent.getStringExtra("BEepPanel")))
     }
 

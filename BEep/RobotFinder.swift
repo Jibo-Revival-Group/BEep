@@ -47,8 +47,13 @@ final class RobotFinder: ObservableObject {
               status.name == "BEacon" else { return nil }
         var robot = Robot(name: status.hostname ?? host,
                           host: status.addresses?.first(where: { $0.address.contains(".") })?.address ?? host)
-        if let index = robots.firstIndex(where: { $0.name == robot.name }) {
-            robot.remote = robots[index].remote
+        let index = robots.firstIndex(where: { $0.name == robot.name })
+        if let index = index { robot.remote = robots[index].remote }
+        // Jibo's Tailscale address (BEacon › More › Remote access) becomes his remote address by itself, unless the
+        // owner typed in one of their own. Tailscale addresses are 100.x; when it's turned off, that one is dropped.
+        let auto = robot.remote == nil || robot.remote!.hasPrefix("http://100.")
+        if auto { robot.remote = status.remoteUrl }
+        if let index = index {
             if robots[index] != robot { robots[index] = robot }
         } else {
             robots.append(robot)
@@ -81,4 +86,5 @@ private struct Status: Decodable {
     let name: String
     let hostname: String?
     let addresses: [Address]?
+    let remoteUrl: String?
 }
