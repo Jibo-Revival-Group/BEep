@@ -15,7 +15,8 @@ struct RobotScreen: View {
         ZStack(alignment: .bottom) {
             // Full-screen so it scrolls under the glass bars, but starts below the top one.
             GeometryReader { geometry in
-                WebView(web: beacon.web, top: geometry.safeAreaInsets.top).ignoresSafeArea()
+                // BEacon's full pages leave that room themselves.
+                WebView(web: beacon.web, top: beacon.fullPage ? 0 : geometry.safeAreaInsets.top).ignoresSafeArea()
             }
             if beacon.loaded { GlassTabBar(beacon: beacon) }
         }
@@ -50,7 +51,7 @@ private struct WebView: UIViewRepresentable {
     func updateUIView(_ web: WKWebView, context: Context) {
         let scroll = web.scrollView
         guard scroll.contentInset.top != top else { return }
-        let atTop = scroll.contentOffset.y <= -scroll.contentInset.top
+        let atTop = scroll.contentOffset.y <= 0
         scroll.contentInset.top = top
         scroll.verticalScrollIndicatorInsets.top = top
         if atTop { scroll.contentOffset.y = -top }

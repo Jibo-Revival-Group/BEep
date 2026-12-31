@@ -14,6 +14,7 @@ struct BEaconAction: Hashable, Decodable {
 final class BEacon: NSObject, ObservableObject, WKUIDelegate, WKNavigationDelegate, WKDownloadDelegate, WKScriptMessageHandler {
     @Published var title = ""
     @Published var panel = ""
+    @Published var fullPage = false
     @Published var actions: [BEaconAction] = []
     @Published var loaded = false
     let robot: Robot
@@ -82,10 +83,11 @@ final class BEacon: NSObject, ObservableObject, WKUIDelegate, WKNavigationDelega
             }
             return
         }
-        struct State: Decodable { let title: String; let panel: String; let actions: [BEaconAction] }
+        struct State: Decodable { let title: String; let panel: String; let fullPage: Bool; let actions: [BEaconAction] }
         guard let text = message.body as? String, let state = try? JSONDecoder().decode(State.self, from: Data(text.utf8)) else { return }
         title = state.title
         panel = state.panel
+        fullPage = state.fullPage
         actions = state.actions
         if !loaded, let start = UserDefaults.standard.string(forKey: "BEepPanel") { show(start) } // simulator check
         loaded = true
@@ -237,9 +239,7 @@ final class BEacon: NSObject, ObservableObject, WKUIDelegate, WKNavigationDelega
         // Store: its Details popup sits between BEep's bars.
         '.theme-details { background: rgba(6,22,32,.6) !important;' +
         ' padding: calc(env(safe-area-inset-top, 0px) + 64px) 16px calc(env(safe-area-inset-bottom, 0px) + 100px) !important }' +
-        // Full pages (Skill settings, Manage Storefronts): their back button sits below the iPhone's top bar
-        // (Android's page already starts below its own), and the end scrolls clear of the tabs.
-        '.full-page { border-top: ' + (window.BEepAndroid ? '0px' : 'calc(env(safe-area-inset-top, 0px) + 56px)') + ' solid #0b1f2b }' +
+        // Full pages (Skill settings, Manage Storefronts): the end scrolls clear of the tabs.
         '.full-page-body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 100px) !important }';
       document.documentElement.appendChild(style);
     })();
@@ -312,6 +312,7 @@ final class BEacon: NSObject, ObservableObject, WKUIDelegate, WKNavigationDelega
         return JSON.stringify({
           title: title ? title.textContent.trim() : '',
           panel: tab ? tab.getAttribute('data-panel') : '',
+          fullPage: !!document.querySelector('.full-page:not([hidden])'),
           actions: [].map.call(document.querySelectorAll('#toolbar-actions .toolbar-action'), function (b) {
             return { label: b.textContent.trim(), action: b.getAttribute('data-action') || '', disabled: !!b.disabled };
           })
@@ -335,7 +336,7 @@ final class BEacon: NSObject, ObservableObject, WKUIDelegate, WKNavigationDelega
         act: function (name) { var b = document.querySelector('#toolbar-actions [data-action="' + name + '"]'); if (b) b.click(); }
       };
       new MutationObserver(send).observe(document.documentElement, {
-        subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'disabled']
+        subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'disabled', 'hidden']
       });
       send();
     })();
