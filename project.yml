@@ -8,19 +8,14 @@ options:
   bundleIdPrefix: com.jiborevival
   deploymentTarget:
     iOS: "16.0"
-packages:
-  Citadel:
-    url: https://github.com/orlandos-nl/Citadel
-    exactVersion: 0.11.1  # 0.12 needs iOS 17; BEep supports iOS 16 (iPhone 8/X)
 targets:
   BEep:
     type: application
     platform: iOS
     sources: [BEep, Shared]
-    scheme: {}  # Swift packages (Citadel) only build through a scheme
+    scheme: {}
     dependencies:
       - target: BEepWidget
-      - package: Citadel
     entitlements:
       path: BEep/BEep.entitlements
       properties:

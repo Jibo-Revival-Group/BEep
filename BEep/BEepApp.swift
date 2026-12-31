@@ -42,7 +42,6 @@ struct Home: View {
     @State private var path: [Robot] = []
     @State private var address = ""
     @State private var addError: String?
-    @State private var converting = false
     @State private var remoteFor: Robot?
     @State private var remoteText = ""
     @State private var remoteError: String?
@@ -56,7 +55,6 @@ struct Home: View {
                     header
                     robots
                     addByAddress
-                    convert
                     Link("Made by 5x1 · 5x1.com", destination: URL(string: "https://5x1.com")!)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -75,7 +73,6 @@ struct Home: View {
         .overlay {
             if UserDefaults.standard.bool(forKey: "BEepWidgetPreview") { WidgetPreview() }
         }
-        .sheet(isPresented: $converting) { ConvertView { finder.restart() } }
         .alert("Remote address", isPresented: Binding(get: { remoteFor != nil }, set: { if !$0 { remoteFor = nil } }), presenting: remoteFor) { robot in
             TextField("https://jibo.example.com", text: $remoteText)
                 .keyboardType(.URL)
@@ -95,10 +92,6 @@ struct Home: View {
         }
         .onAppear {
             finder.start()
-            // The simulator check opens the converter straight away (a sheet can't start presented).
-            if ConvertView.testArgument("BEepConvert") != nil {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { converting = true }
-            }
             autoOpen(finder.robots)
         }
         .onChange(of: finder.robots) { autoOpen($0) }
@@ -183,27 +176,6 @@ struct Home: View {
                 .font(.footnote)
                 .foregroundStyle(addError == nil ? Color.secondary : Color.red)
                 .padding(.horizontal, 4)
-        }
-    }
-
-    private var convert: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("New to 5x1?").font(.headline).padding(.leading, 4)
-            Button { converting = true } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: "arrow.triangle.2.circlepath").font(.title3).foregroundStyle(Theme.accent)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Convert a Jibo to 5x1").font(.body.weight(.semibold))
-                        Text("For a modded Jibo: installs 5x1 over SSH.").font(.caption).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                }
-                .padding(16)
-                .contentShape(RoundedRectangle(cornerRadius: 24))
-                .glass(in: RoundedRectangle(cornerRadius: 24), interactive: true)
-            }
-            .buttonStyle(.plain)
         }
     }
 

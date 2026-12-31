@@ -63,12 +63,9 @@ android {
     sourceSets["main"].assets.srcDir(webScripts)
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
-    packaging { resources.excludes += setOf("META-INF/versions/9/OSGI-INF/MANIFEST.MF") }
 }
 tasks.named("preBuild") { dependsOn(extractWebScripts) }
 
 dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
-    implementation("com.github.mwiede:jsch:0.2.21")
-    testImplementation("junit:junit:4.13.2")
 }

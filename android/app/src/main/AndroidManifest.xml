@@ -19,7 +19,5 @@
         </activity>
         <activity android:name=".RobotActivity" android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
-        <activity android:name=".ConvertActivity" android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

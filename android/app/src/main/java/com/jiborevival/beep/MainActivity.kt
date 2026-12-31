@@ -22,7 +22,7 @@ import com.jiborevival.beep.Look.dp
 import com.jiborevival.beep.Look.pad
 import com.jiborevival.beep.Look.style
 
-/** Your robots, add one by IP, or convert a modded Jibo. With one robot, opens it straight away. */
+/** Your robots, or add one by IP. With one robot, opens it straight away. */
 class MainActivity : Activity() {
     private lateinit var finder: RobotFinder
     private lateinit var list: LinearLayout
@@ -66,11 +66,6 @@ class MainActivity : Activity() {
         hint = TextView(this).apply { text = "Jibo's IP address is in Settings › Wi-Fi on his screen." }.style(13, Look.muted)
         column.addView(hint, spaced(6).apply { leftMargin = dp(6); rightMargin = dp(6) })
 
-        column.addView(header("New to 5x1?"))
-        column.addView(card("Convert a Jibo to 5x1", "For a modded Jibo: installs 5x1 over SSH.") {
-            startActivity(Intent(this, ConvertActivity::class.java))
-        })
-
         column.addView(TextView(this).apply {
             text = "Made by 5x1 · 5x1.com"; gravity = Gravity.CENTER
             setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://5x1.com"))) }
@@ -83,9 +78,8 @@ class MainActivity : Activity() {
         setContentView(scroll)
         show(finder.robots)
 
-        // The emulator check opens a robot or the converter straight away.
+        // The emulator check opens a robot straight away.
         intent.getStringExtra("BEepOpen")?.let { host -> finder.check(host) { it?.let(::open) } }
-        if (intent.hasExtra("BEepConvert")) startActivity(Intent(this, ConvertActivity::class.java).putExtras(intent))
     }
 
     override fun onStart() { super.onStart(); finder.start() }
