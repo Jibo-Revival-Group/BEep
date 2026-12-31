@@ -18,7 +18,7 @@ class ConversionTest {
     @Test fun neverSetUpRobotsGetTheOobeScript() {
         assertTrue(Conversion.SCRIPT.startsWith("if [ -f /var/jibo/5x1-pm-oobe-state.json ] || [ ! -s /var/jibo/credentials.json ] || grep -q oobe /var/jibo/mode.json; then "))
         assertTrue(Conversion.SCRIPT.contains("BEach/master/PM/post-oobe-mod.sh"))
-        assertTrue(Conversion.SCRIPT.contains("else jibo-mount --rw && curl -fsSL -k https://scripts.5x1.com/pm"))
+        assertTrue(Conversion.SCRIPT.contains("else mount -o remount,rw / && mount -o remount,rw /usr/local && curl -fsSL -k https://scripts.5x1.com/pm"))
         assertTrue("runs inside sh -c '...'", !Conversion.SCRIPT.contains("'"))
     }
 
