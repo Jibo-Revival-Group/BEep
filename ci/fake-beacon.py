@@ -23,6 +23,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=PUBLIC, **kwargs)
 
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store')  # or the next launch shows its saved copy of the page
+        super().end_headers()
+
     def send_json(self, value, status=200):
         body = json.dumps(value).encode()
         self.send_response(status)

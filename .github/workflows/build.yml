@@ -145,7 +145,7 @@ jobs:
           dns-sd -R "$(scutil --get LocalHostName)" _ssh._tcp local 22 &
           xcrun simctl install "$UDID" ddbeta/Build/Products/Beta-iphonesimulator/BEep.app
           xcrun simctl launch "$UDID" com.jiborevival.beep.beta -BEepPanel reports -onboarded.Test-Jibo YES
-          sleep 25
+          sleep 60  # a new app's first page takes longer here
           xcrun simctl io "$UDID" screenshot reports.png
           xcrun simctl terminate "$UDID" com.jiborevival.beep.beta
 
