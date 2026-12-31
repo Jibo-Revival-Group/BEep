@@ -71,11 +71,8 @@ struct GlassTabBar: View {
         Tab(panel: "photos", title: "Photos", icon: "photo.on.rectangle"),
         Tab(panel: "people", title: "People", icon: "person.2"),
         Tab(panel: "reports", title: "Reports", icon: "newspaper"),
-        Tab(panel: "store", title: "Store", icon: "storefront")
-    ]
-    private static let more = [
-        Tab(panel: "server", title: "Server", icon: "server.rack"),
-        Tab(panel: "etc", title: "Settings", icon: "gearshape")
+        Tab(panel: "store", title: "Store", icon: "storefront"),
+        Tab(panel: "etc", title: "More", icon: "ellipsis.circle")
     ]
 
     // The selection is one glass bubble, as in iOS 26's tab bar: it springs to the chosen tab,
@@ -83,12 +80,12 @@ struct GlassTabBar: View {
     @State private var dragX: CGFloat?
 
     private var selectedIndex: Int {
-        Self.main.firstIndex { $0.panel == beacon.panel } ?? (Self.more.contains { $0.panel == beacon.panel } ? Self.main.count : 0)
+        Self.main.firstIndex { $0.panel == beacon.panel } ?? 0
     }
 
     var body: some View {
         GeometryReader { geometry in
-            let width = geometry.size.width / CGFloat(Self.main.count + 1)
+            let width = geometry.size.width / CGFloat(Self.main.count)
             let x = dragX.map { min(max($0 - width / 2, 0), width * CGFloat(Self.main.count - 1)) } ?? width * CGFloat(selectedIndex)
             ZStack(alignment: .leading) {
                 Capsule()
@@ -105,19 +102,12 @@ struct GlassTabBar: View {
                             item(tab.title, tab.icon, selected: dragX == nil ? selectedIndex == index : Int(x / width + 0.5) == index)
                         }
                     }
-                    Menu {
-                        ForEach(Self.more) { tab in
-                            Button(tab.title, systemImage: tab.icon) { beacon.show(tab.panel) }
-                        }
-                    } label: {
-                        item("More", "ellipsis.circle", selected: dragX == nil && selectedIndex == Self.main.count)
-                    }
                 }
                 .buttonStyle(.plain)
             }
             .simultaneousGesture(
                 DragGesture(minimumDistance: 8)
-                    .onChanged { value in if value.startLocation.x < width * CGFloat(Self.main.count) { dragX = value.location.x } }
+                    .onChanged { dragX = $0.location.x }
                     .onEnded { value in
                         guard dragX != nil else { return }
                         let index = min(max(Int(value.location.x / width), 0), Self.main.count - 1)
@@ -183,7 +173,7 @@ private struct SetupView: View {
                     Toggle("Notify me when \(robot.name)’s battery is low", isOn: $settings.lowBattery)
                     Toggle("Send this iPhone’s calendar for my personal report", isOn: $settings.calendar)
                 } footer: {
-                    Text(problem ?? "You can change these later in BEacon under More › Settings › On this iPhone.")
+                    Text(problem ?? "You can change these later in BEacon under More › On this iPhone.")
                         .foregroundStyle(problem == nil ? Color.secondary : Color.red)
                 }
             }

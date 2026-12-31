@@ -24,7 +24,6 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.webkit.WebViewCompat
@@ -44,9 +43,9 @@ class RobotActivity : Activity() {
     private val main = listOf(
         Tab("status", "Status", R.drawable.ic_info), Tab("screen", "Screen", R.drawable.ic_desktop_windows),
         Tab("photos", "Photos", R.drawable.ic_photo_library), Tab("people", "People", R.drawable.ic_group),
-        Tab("reports", "Reports", R.drawable.ic_article), Tab("store", "Store", R.drawable.ic_storefront)
+        Tab("reports", "Reports", R.drawable.ic_article), Tab("store", "Store", R.drawable.ic_storefront),
+        Tab("etc", "More", R.drawable.ic_more_vert)
     )
-    private val more = listOf(Tab("server", "Server", R.drawable.ic_dns), Tab("etc", "Settings", R.drawable.ic_settings))
 
     private lateinit var robot: Robot
     private var base = "" // the address BEacon is loaded from: Wi-Fi, or Tailscale when away
@@ -131,7 +130,7 @@ class RobotActivity : Activity() {
         title = TextView(this).apply { text = robot.name; maxLines = 1 }.style(17, bold = true) as TextView
         actions = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val top = LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(Color.parseColor("#F2161C18")); pad(this@RobotActivity, 16, 10)
+            gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(Color.parseColor("#F2112D3D")); pad(this@RobotActivity, 16, 10)
             addView(LinearLayout(this@RobotActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(title)
@@ -142,15 +141,15 @@ class RobotActivity : Activity() {
 
         // Bottom bar: a floating glass pill whose selection bubble slides between tabs.
         bar = FrameLayout(this).apply { background = Look.glass(this@RobotActivity, 999, 0xEE); pad(this@RobotActivity, 5, 5) }
-        bubble = View(this).apply { background = Look.pill(this@RobotActivity, Color.argb(0x3D, 41, 215, 128)) }
+        bubble = View(this).apply { background = Look.pill(this@RobotActivity, Color.argb(0x3D, 0x2C, 0xC7, 0xF2)) }
         bar.addView(bubble, FrameLayout.LayoutParams(0, dp(52)))
         val row = LinearLayout(this)
-        (main + Tab("more", "More", R.drawable.ic_more_vert)).forEach { tab ->
+        main.forEach { tab ->
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; isClickable = true
                 addView(ImageView(this@RobotActivity).apply { setImageResource(tab.icon) }, LinearLayout.LayoutParams(dp(22), dp(22)))
                 addView(TextView(this@RobotActivity).apply { text = tab.title; gravity = Gravity.CENTER }.style(10))
-                setOnClickListener { if (tab.panel == "more") showMore(this) else show(tab.panel) }
+                setOnClickListener { show(tab.panel) }
             }
             items += item
             row.addView(item, LinearLayout.LayoutParams(0, dp(52), 1f))
@@ -184,16 +183,9 @@ class RobotActivity : Activity() {
 
     private fun show(panel: String) = web.evaluateJavascript("window.__beep && window.__beep.tab(${JSONObject.quote(panel)})", null)
 
-    private fun showMore(anchor: View) {
-        val menu = PopupMenu(this, anchor)
-        more.forEachIndexed { i, tab -> menu.menu.add(0, i, i, tab.title) }
-        menu.setOnMenuItemClickListener { show(more[it.itemId].panel); true }
-        menu.show()
-    }
-
-    /** Moves the selection bubble to the current tab (More stands for Server and Settings). */
+    /** Moves the selection bubble to the current tab. */
     private fun place(animate: Boolean) {
-        val index = main.indexOfFirst { it.panel == panel }.let { if (it < 0 && more.any { m -> m.panel == panel }) main.size else it }
+        val index = main.indexOfFirst { it.panel == panel }
         items.forEachIndexed { i, item ->
             val color = if (i == index) Look.accent else Look.text
             (item.getChildAt(0) as ImageView).setColorFilter(color)

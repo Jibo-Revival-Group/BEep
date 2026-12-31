@@ -79,6 +79,12 @@ jobs:
           sleep 20
           xcrun simctl io "$UDID" screenshot robot.png
           xcrun simctl terminate "$UDID" com.jiborevival.beep
+          touch full-page
+          xcrun simctl launch "$UDID" com.jiborevival.beep -onboarded.Test-Jibo YES
+          sleep 15
+          xcrun simctl io "$UDID" screenshot full-page.png
+          rm full-page
+          xcrun simctl terminate "$UDID" com.jiborevival.beep
 
       - name: Simulator check (iPhone features save a photo and send the calendar)
         run: |
@@ -174,6 +180,7 @@ jobs:
             home.png
             reports.png
             robot.png
+            full-page.png
             settings.png
             widget.png
             convert.png

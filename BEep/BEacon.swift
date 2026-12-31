@@ -236,7 +236,11 @@ final class BEacon: NSObject, ObservableObject, WKUIDelegate, WKNavigationDelega
         ' padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important }' +
         // Store: its Details popup sits between BEep's bars.
         '.theme-details { background: rgba(6,22,32,.6) !important;' +
-        ' padding: calc(env(safe-area-inset-top, 0px) + 64px) 16px calc(env(safe-area-inset-bottom, 0px) + 100px) !important }';
+        ' padding: calc(env(safe-area-inset-top, 0px) + 64px) 16px calc(env(safe-area-inset-bottom, 0px) + 100px) !important }' +
+        // Full pages (Skill settings, Manage Storefronts): their back button sits below the iPhone's top bar
+        // (Android's page already starts below its own), and the end scrolls clear of the tabs.
+        '.full-page { border-top: ' + (window.BEepAndroid ? '0px' : 'calc(env(safe-area-inset-top, 0px) + 56px)') + ' solid #0b1f2b }' +
+        '.full-page-body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 100px) !important }';
       document.documentElement.appendChild(style);
     })();
     """
@@ -323,7 +327,11 @@ final class BEacon: NSObject, ObservableObject, WKUIDelegate, WKNavigationDelega
         }, 50);
       }
       window.__beep = {
-        tab: function (name) { var t = document.querySelector('.tab[data-panel="' + name + '"]'); if (t) t.click(); },
+        // A full page covers every tab, so leave it first.
+        tab: function (name) {
+          var back = document.querySelector('.full-page:not([hidden]) .full-page-back'); if (back) back.click();
+          var t = document.querySelector('.tab[data-panel="' + name + '"]'); if (t) t.click();
+        },
         act: function (name) { var b = document.querySelector('#toolbar-actions [data-action="' + name + '"]'); if (b) b.click(); }
       };
       new MutationObserver(send).observe(document.documentElement, {

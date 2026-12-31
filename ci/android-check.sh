@@ -12,6 +12,12 @@ start --ez BEepStayHome true --es BEepOpen 10.0.2.2 --es BEepPanel store
 shot android-robot.png 20
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null && adb shell cat /sdcard/ui.xml > ui.xml
 grep -q 'text="Store"' ui.xml
+touch full-page
+start --ez BEepStayHome true --es BEepOpen 10.0.2.2
+shot android-full-page.png 15
+rm full-page
+start --ez BEepStayHome true --es BEepOpen 10.0.2.2 --es BEepPanel etc
+shot android-more.png 15
 PM='echo "=== Step 1: Remount filesystem read-write ==="; sleep 2; echo "BEam and BEnch install complete."; echo "Mode change requires a reboot. Rebooting now..."'
 start --ez BEepStayHome true --es BEepConvert 10.0.2.2 --ei BEepConvertPort 2222 --es BEepConvertPM "'$PM'"
 shot android-convert.png 25

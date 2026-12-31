@@ -38,6 +38,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 log.write('photo downloaded\n')
             self.path = '/icon-512.png'
             return super().do_GET()
+        if path == '/' and os.path.exists('full-page'):  # open a full page, for its own screenshot
+            with open(os.path.join(PUBLIC, 'index.html'), 'rb') as page:
+                body = page.read().replace(b'id="store-management" class="full-page" hidden', b'id="store-management" class="full-page"')
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
         if not path.startswith('/api/'):
             return super().do_GET()
         found = {'/api/status': STATUS, '/api/people': PEOPLE, '/api/photos': PHOTOS}.get(path)

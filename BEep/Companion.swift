@@ -5,7 +5,7 @@ import Photos
 import UserNotifications
 import WidgetKit
 
-/// Per-robot iPhone features, switched on in the app's BEacon (More › Settings › On this iPhone)
+/// Per-robot iPhone features, switched on in the app's BEacon (More › On this iPhone)
 /// or when a robot is first opened: saving Jibo's new photos, a low-battery notification, sending
 /// this iPhone's calendar to one person, and who this phone belongs to (for its battery). They run when BEep opens, when a robot is opened, when the phone's calendar
 /// changes, and when iOS gives BEep background refresh time.

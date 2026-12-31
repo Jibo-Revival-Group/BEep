@@ -13,7 +13,7 @@ import com.jcraft.jsch.JSch
  */
 object Conversion {
     // OOBE: PM's own OOBE state file, no credentials yet, or mode "oobe". No single quotes: it runs inside sh -c '...'.
-    const val SCRIPT = "if [ -f /var/jibo/5x1-pm-oobe-state.json ] || [ ! -s /var/jibo/credentials.json ] || grep -q oobe /var/jibo/mode.json; then echo \"This Jibo was never set up (OOBE): running the OOBE script.\" && mount -o remount,rw / && mount -o remount,rw /usr/local && curl -fsSL -k https://raw.githubusercontent.com/Jibo-Revival-Group/BEach/master/PM/post-oobe-mod.sh -o /run/5x1-pm.sh && sh /run/5x1-pm.sh; else jibo-mount --rw && curl -fsSL -k https://scripts.5x1.com/pm -o /run/5x1-pm.sh && sh /run/5x1-pm.sh; fi"
+    const val SCRIPT = "if [ -f /var/jibo/5x1-pm-oobe-state.json ] || [ ! -s /var/jibo/credentials.json ] || grep -q oobe /var/jibo/mode.json; then echo \"This Jibo was never set up (OOBE): running the OOBE script.\" && mount -o remount,rw / && mount -o remount,rw /usr/local && curl -fsSL -k https://raw.githubusercontent.com/Jibo-Revival-Group/BEach/master/PM/post-oobe-mod.sh -o /run/5x1-pm.sh && sh /run/5x1-pm.sh; else mount -o remount,rw / && mount -o remount,rw /usr/local && curl -fsSL -k https://scripts.5x1.com/pm -o /run/5x1-pm.sh && sh /run/5x1-pm.sh; fi"
     const val PASSWORD = "jibo" // every modded Jibo's root password
 
     sealed class Outcome {
